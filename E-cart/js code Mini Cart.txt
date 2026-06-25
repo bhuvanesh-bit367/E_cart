@@ -1,0 +1,200 @@
+import React, { useState } from "react";
+
+function App() {
+  const products = [
+    {
+      id: 1,
+      name: "Nike Sneakers",
+      price: 2499,
+      image: "https://picsum.photos/300/200?random=1",
+    },
+    {
+      id: 2,
+      name: "Smart Watch",
+      price: 3499,
+      image: "https://picsum.photos/300/200?random=2",
+    },
+    {
+      id: 3,
+      name: "Wireless Buds",
+      price: 1999,
+      image: "https://picsum.photos/300/200?random=3",
+    },
+    {
+      id: 4,
+      name: "Gaming Mouse",
+      price: 1499,
+      image: "https://picsum.photos/300/200?random=4",
+    },
+  ];
+
+  const [cart, setCart] = useState([]);
+
+  const addToCart = (product) => {
+    const exists = cart.find((i) => i.id === product.id);
+
+    if (exists) {
+      setCart(
+        cart.map((i) =>
+          i.id === product.id
+            ? { ...i, qty: i.qty + 1 }
+            : i
+        )
+      );
+    } else {
+      setCart([...cart, { ...product, qty: 1 }]);
+    }
+  };
+
+  const inc = (id) => {
+    setCart(
+      cart.map((i) =>
+        i.id === id ? { ...i, qty: i.qty + 1 } : i
+      )
+    );
+  };
+
+  const dec = (id) => {
+    setCart(
+      cart
+        .map((i) =>
+          i.id === id ? { ...i, qty: i.qty - 1 } : i
+        )
+        .filter((i) => i.qty > 0)
+    );
+  };
+
+  const total = cart.reduce(
+    (sum, i) => sum + i.price * i.qty,
+    0
+  );
+
+  return (
+    <div style={styles.body}>
+      <h1 style={styles.title}>🛒 Mini Cart System</h1>
+
+      {/* PRODUCTS */}
+      <div style={styles.grid}>
+        {products.map((p) => (
+          <div key={p.id} style={styles.card}>
+            <img src={p.image} alt="" style={styles.img} />
+
+            <h3>{p.name}</h3>
+            <h2 style={{ color: "#00ffcc" }}>
+              ₹{p.price}
+            </h2>
+
+            <button
+              style={styles.btn}
+              onClick={() => addToCart(p)}
+            >
+              Add to Cart
+            </button>
+          </div>
+        ))}
+      </div>
+
+      {/* CART */}
+      <div style={styles.cartBox}>
+        <h2>🛍 Cart Items</h2>
+
+        {cart.length === 0 ? (
+          <p>No items in cart 😴</p>
+        ) : (
+          cart.map((i) => (
+            <div key={i.id} style={styles.cartItem}>
+              <div>
+                <h4>{i.name}</h4>
+                <p>₹{i.price}</p>
+              </div>
+
+              <div style={styles.qtyBox}>
+                <button onClick={() => dec(i.id)}>-</button>
+                <span>{i.qty}</span>
+                <button onClick={() => inc(i.id)}>+</button>
+              </div>
+            </div>
+          ))
+        )}
+
+        <h2 style={{ color: "#00ffcc", marginTop: "15px" }}>
+          Total: ₹{total}
+        </h2>
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  body: {
+    minHeight: "100vh",
+    padding: "20px",
+    fontFamily: "Arial",
+    background:
+      "linear-gradient(135deg,#111,#1b1b2f,#16213e)",
+    color: "white",
+  },
+
+  title: {
+    textAlign: "center",
+    color: "#00ffcc",
+    textShadow: "0 0 10px #00ffcc",
+  },
+
+  grid: {
+    display: "grid",
+    gridTemplateColumns:
+      "repeat(auto-fit,minmax(220px,1fr))",
+    gap: "20px",
+    marginTop: "20px",
+  },
+
+  card: {
+    background: "rgba(255,255,255,0.08)",
+    padding: "15px",
+    borderRadius: "15px",
+    textAlign: "center",
+    backdropFilter: "blur(10px)",
+  },
+
+  img: {
+    width: "100%",
+    height: "160px",
+    objectFit: "cover",
+    borderRadius: "10px",
+  },
+
+  btn: {
+    marginTop: "10px",
+    background: "#00ffcc",
+    border: "none",
+    padding: "10px",
+    borderRadius: "10px",
+    cursor: "pointer",
+    fontWeight: "bold",
+  },
+
+  cartBox: {
+    marginTop: "30px",
+    background: "rgba(255,255,255,0.08)",
+    padding: "20px",
+    borderRadius: "15px",
+    backdropFilter: "blur(10px)",
+  },
+
+  cartItem: {
+    display: "flex",
+    justifyContent: "space-between",
+    marginBottom: "10px",
+    borderBottom: "1px solid rgba(255,255,255,0.2)",
+    paddingBottom: "10px",
+  },
+
+  qtyBox: {
+    display: "flex",
+    gap: "10px",
+    alignItems: "center",
+  },
+};
+
+export default App;
